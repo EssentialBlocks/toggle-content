@@ -99,6 +99,9 @@
 	display: flex;
 	text-align: center;
 	width: 30%;
+	// Never let the switch get narrower than its two labels, otherwise the
+	// text overlaps on small screens.
+	min-width: min-content;
 }
 
 .eb-text-switch-label,
@@ -127,14 +130,19 @@
 .eb-switch-names {
 	height: 100%;
 	width: 100%;
-	position: absolute;
-	display: flex;
+	// In flow (not absolute) so the switch can size itself to the labels. Two
+	// equal columns keep each label centred over its half of the knob.
+	position: relative;
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
 	align-items: center;
-	justify-content: space-around;
 	user-select: none;
 
 	span {
-		flex: 1;
+		white-space: nowrap;
+		justify-self: center;
+		padding: 0 0.5em;
 	}
 }
 
