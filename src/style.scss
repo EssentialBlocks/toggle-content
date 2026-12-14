@@ -100,8 +100,9 @@
 	text-align: center;
 	width: 30%;
 	// Never let the switch get narrower than its two labels, otherwise the
-	// text overlaps on small screens.
-	min-width: min-content;
+	// text overlaps on small screens. max-content (not min-content) keeps the
+	// two `1fr` columns equal, so each label stays inside its half of the knob.
+	min-width: max-content;
 }
 
 .eb-text-switch-label,
