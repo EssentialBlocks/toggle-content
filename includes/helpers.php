@@ -90,8 +90,19 @@ class Toggle_Content_Helper
              * The values must match the breakpoints the style-handler hardcodes when
              * it builds the frontend stylesheet, otherwise the editor preview and the
              * frontend disagree about where a breakpoint starts.
+             *
+             * `ToggleContentLocalize`, not `EssentialBlocksLocalize`.
+             *
+             * wp_localize_script() prints a plain global `var`. Every Essential
+             * Blocks plugin printed the same name, so the last one printed replaced
+             * everyone else's data, and the controls bundles read it lazily, long
+             * after every `-js-extra` block has run. The build rebinds the bundle's
+             * free `EssentialBlocksLocalize` / `eb_conditional_localize` references
+             * onto `ToggleContentLocalize` / `ToggleContentConditionalLocalize`
+             * (config/localize.js, config/modules.webpack.config.js); keep the
+             * names in sync.
              */
-            wp_localize_script('toggle-content-controls-util', 'EssentialBlocksLocalize', array(
+            wp_localize_script('toggle-content-controls-util', 'ToggleContentLocalize', array(
                 'eb_wp_version' => (float) get_bloginfo('version'),
                 'rest_rootURL' => get_rest_url(),
                 'fontAwesome' => "true",
@@ -100,14 +111,20 @@ class Toggle_Content_Helper
                     'tablet' => 1024,
                     'mobile' => 767,
                 ),
+                // The controls bundle builds image and asset paths from this.
+                'eb_plugins_url'        => TOGGLE_CONTENT_ADMIN_URL,
+                // ebConditionalRegisterBlockType() destructures `all_blocks` and
+                // supportPanel indexes `all_blocks_default`; both must be objects.
+                'all_blocks'            => (object) array(),
+                'all_blocks_default'    => (object) array(),
             ));
 
             if ($pagenow == 'post-new.php' || $pagenow == 'post.php') {
-                wp_localize_script('toggle-content-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('toggle-content-controls-util', 'ToggleContentConditionalLocalize', array(
                     'editor_type' => 'edit-post'
                 ));
             } else if ($pagenow == 'site-editor.php' || $pagenow == 'themes.php') {
-                wp_localize_script('toggle-content-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('toggle-content-controls-util', 'ToggleContentConditionalLocalize', array(
                     'editor_type' => 'edit-site'
                 ));
             }
