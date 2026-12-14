@@ -1,27 +1,55 @@
-# Deploy to WP.org
-name: Deploy Assets to WordPress.org
+# Push readme.txt and .wordpress-org/ to WordPress.org when the trunk branch is pushed.
+name: Deploy readme and assets to WordPress.org
 
-# Controls when the action will run.
 on:
-  # Triggers the workflow on push or pull request events but only for the master branch
   push:
-    branches: [ release/assets ]
+    branches: [trunk]
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: read
+
+# Same group as deploy.yml, so two SVN commits never run at once.
+concurrency:
+  group: deploy-wporg
+  cancel-in-progress: false
+
 jobs:
-  # This workflow contains a single job called "assets"
   assets:
-    # The type of runner that the job will run on
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # Runs a single command using the runners shell
+      # If the readme's Stable tag is a version deploy.yml hasn't released yet,
+      # pushing the readme would point WordPress.org at a missing tag, so leave
+      # that readme to the release deploy.
+      - name: Check the stable tag is on WordPress.org
+        id: stable
+        run: |
+          stable=$(grep -m1 -iE '^Stable tag:' readme.txt | sed -E 's/^[^:]*:[[:space:]]*//; s/[[:space:]]+$//')
+          if [ -z "$stable" ]; then
+            echo "::error file=readme.txt::No Stable tag in readme.txt"
+            exit 1
+          fi
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://plugins.svn.wordpress.org/${GITHUB_REPOSITORY#*/}/tags/$stable/")
+          if [ "$status" = "200" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Stable tag $stable is not on WordPress.org yet (HTTP $status). The release deploy will publish this readme."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: WordPress.org plugin asset/readme update
+        if: steps.stable.outputs.ok == 'true'
+        # Pinned to the 2.2.0 release commit: this step holds the WordPress.org SVN
+        # credentials, so it must not follow a mutable tag.
         uses: 10up/action-wordpress-plugin-asset-update@2480306f6f693672726d08b5917ea114cb2825f7 # 2.2.0
         env:
-          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          # Send only readme.txt and .wordpress-org/. Without this the action
+          # compares the unbuilt repo with the built trunk and always stops.
+          IGNORE_OTHER_FILES: true
