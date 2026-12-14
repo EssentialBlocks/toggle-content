@@ -52,8 +52,10 @@ import { tglWrapMarginConst, tglWrapPaddingConst } from "./constants/dimensionsC
 // The labels are stored as rich text (HTML) so they can also be edited inline on
 // the canvas. These plain-text fields show the text without markup and save it
 // escaped, so characters like "&" or "<" cannot break the stored HTML.
+// Parsed in an inert document: markup set on an element of the live editor
+// document runs handlers such as <img onerror> even while the element is detached.
 const labelToText = (html = "") => {
-    const el = document.createElement("div");
+    const el = document.implementation.createHTMLDocument("").createElement("div");
     el.innerHTML = html;
     return el.textContent;
 };
