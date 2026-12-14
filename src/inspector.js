@@ -4,7 +4,7 @@
 import { __ } from "@wordpress/i18n";
 import { useEffect } from "@wordpress/element";
 import { InspectorControls } from "@wordpress/block-editor";
-import { PanelBody, RadioControl, RangeControl, SelectControl, ToggleControl, TabPanel } from "@wordpress/components";
+import { PanelBody, RadioControl, RangeControl, SelectControl, TextControl, ToggleControl, TabPanel } from "@wordpress/components";
 import { select } from "@wordpress/data";
 
 /**
@@ -49,12 +49,29 @@ import {
 
 import { tglWrapMarginConst, tglWrapPaddingConst } from "./constants/dimensionsConstants";
 
+// The labels are stored as rich text (HTML) so they can also be edited inline on
+// the canvas. These plain-text fields show the text without markup and save it
+// escaped, so characters like "&" or "<" cannot break the stored HTML.
+const labelToText = (html = "") => {
+    const el = document.createElement("div");
+    el.innerHTML = html;
+    return el.textContent;
+};
+
+const textToLabel = (text = "") => {
+    const el = document.createElement("div");
+    el.textContent = text;
+    return el.innerHTML;
+};
+
 const Inspector = ({ attributes, setAttributes }) => {
     const {
         resOption,
 
         //
         initialContent,
+        primaryLabelText = "First",
+        secondaryLabelText = "Second",
         switchStyle,
         switchSize,
         buttonHeight,
@@ -111,6 +128,18 @@ const Inspector = ({ attributes, setAttributes }) => {
                             {tab.name === "general" && (
                                 <>
                                     <PanelBody>
+                                        <TextControl
+                                            label={__("Primary Label", "essential-blocks")}
+                                            value={labelToText(primaryLabelText)}
+                                            onChange={(value) => setAttributes({ primaryLabelText: textToLabel(value) })}
+                                        />
+
+                                        <TextControl
+                                            label={__("Secondary Label", "essential-blocks")}
+                                            value={labelToText(secondaryLabelText)}
+                                            onChange={(value) => setAttributes({ secondaryLabelText: textToLabel(value) })}
+                                        />
+
                                         <RadioControl
                                             label={__("Initial Content", "essential-blocks")}
                                             selected={initialContent}
