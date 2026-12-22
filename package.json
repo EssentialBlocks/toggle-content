@@ -1,6 +1,6 @@
 {
 	"name": "toggle-content",
-	"version": "1.3.3",
+	"version": "1.3.4",
 	"description": "Example block written with ESNext standard and JSX support – build step required.",
 	"author": "The WordPress Contributors",
 	"license": "GPL-2.0-or-later",
@@ -10,7 +10,8 @@
 		"npm": ">=10"
 	},
 	"scripts": {
-		"build": "wp-scripts build",
+		"build": "wp-scripts build && npm run build:controls",
+		"build:controls": "cd controls && ./node_modules/.bin/wp-scripts build --config ../config/modules.webpack.config.js",
 		"format:js": "wp-scripts format-js",
 		"lint:css": "wp-scripts lint-style",
 		"lint:js": "wp-scripts lint-js",
