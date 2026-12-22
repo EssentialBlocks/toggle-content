@@ -98,7 +98,7 @@ Yes, it will work with any standard WordPress theme.
 
 == Changelog ==
 
-= 1.3.4 - 17/12/2026 =
+= 1.3.4 - 22/12/2026 =
 * Added: Sidebar controls to edit First & Second label text
 * Fixed: Toggle labels overlapping on small screens
 * Fixed: Editor settings conflict with other Essential Blocks plugins
