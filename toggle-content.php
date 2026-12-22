@@ -2,10 +2,10 @@
 
 /**
  * Plugin Name: Toggle Content
- * Plugin URI: https://essential-blocks.com
+ * Plugin URI: https://essential-blocks.com/
  * Description: Toggle Content block for Gutenberg
  * Author: WPDeveloper
- * Author URI: https://wpdeveloper.net
+ * Author URI: https://wpdeveloper.com/
  * Version: 1.3.5
  * License: GPL3+
  * License URI: http://www.gnu.org/licenses/gpl-3.0.txt
